@@ -1,0 +1,17 @@
+{
+    // FILE: /.vscode/launch.json
+    // Ctrl+F5 in VS Code runs the selected configuration below.
+    // This does NOT start XAMPP - start Apache + MySQL in the XAMPP
+    // Control Panel first, then press Ctrl+F5 and pick "Open GlowLab".
+    // If your Apache runs on a different port, change the port in "url".
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "type": "chrome",
+            "request": "launch",
+            "name": "Open GlowLab",
+            "url": "http://localhost:8000/glowlab/",
+            "webRoot": "${workspaceFolder}"
+        }
+    ]
+}
