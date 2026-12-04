@@ -20,7 +20,7 @@ $hasVariants = !empty($variants);
     <div class="product-detail">
         <div class="product-gallery">
             <div class="gallery-main">
-                <img id="main-product-image" src="<?php echo e(product_image_url($firstImage)); ?>" alt="<?php echo e($product['name']); ?>">
+                <img id="main-product-image" src="<?php echo e(product_image_url($firstImage)); ?>" alt="<?php echo e($product['name']); ?>" width="600" height="600">
                 <?php if ($isOnSale): ?>
                     <span class="badge badge-sale">Sale</span>
                 <?php endif; ?>
@@ -32,7 +32,7 @@ $hasVariants = !empty($variants);
                 <div class="gallery-thumbs">
                     <?php foreach ($galleryImages as $index => $gImage): ?>
                         <button type="button" class="gallery-thumb<?php echo $index === 0 ? ' active' : ''; ?>" data-image="<?php echo e(product_image_url($gImage)); ?>" aria-label="View image <?php echo e($index + 1); ?>">
-                            <img src="<?php echo e(product_image_url($gImage)); ?>" alt="Thumbnail <?php echo e($index + 1); ?> of <?php echo e($product['name']); ?>">
+                            <img src="<?php echo e(product_image_url($gImage)); ?>" alt="Thumbnail <?php echo e($index + 1); ?> of <?php echo e($product['name']); ?>" width="72" height="72" loading="lazy">
                         </button>
                     <?php endforeach; ?>
                 </div>

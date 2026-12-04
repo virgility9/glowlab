@@ -137,7 +137,7 @@ $taxAmount = $totals['tax_amount'];
             <ul class="summary-items">
                 <?php foreach ($cartItems as $item): ?>
                     <li>
-                        <img src="<?php echo e(product_image_url($item['image'])); ?>" alt="">
+                        <img src="<?php echo e(product_image_url($item['image'])); ?>" alt="" width="56" height="56" loading="lazy">
                         <span class="summary-item-name"><?php echo e($item['name']); ?><?php echo !empty($item['variant_name']) ? ' — ' . e($item['variant_name']) : ''; ?> × <?php echo e($item['quantity']); ?></span>
                         <span class="summary-item-price"><?php echo e(money($item['line_total'])); ?></span>
                     </li>

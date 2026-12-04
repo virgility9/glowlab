@@ -10,7 +10,7 @@ $cardStock = (int)($product['stock'] ?? 0);
 ?>
 <article class="product-card">
     <a class="product-card-image" href="<?php echo e(url('product?id=' . (int)$product['id'])); ?>">
-        <img src="<?php echo e(product_image_url($product['image'] ?? '')); ?>" alt="<?php echo e($product['name']); ?>" loading="lazy">
+        <img src="<?php echo e(product_image_url($product['image'] ?? '')); ?>" alt="<?php echo e($product['name']); ?>" width="600" height="600" loading="lazy">
         <?php if ($cardOnSale): ?>
             <span class="badge badge-sale">Sale</span>
         <?php endif; ?>

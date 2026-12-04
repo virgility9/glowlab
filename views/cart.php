@@ -20,7 +20,7 @@
                 <?php foreach ($cartItems as $item): ?>
                     <article class="cart-item" data-cart-key="<?php echo e($item['key']); ?>">
                         <a href="<?php echo e(url('product?id=' . $item['product_id'])); ?>" class="cart-item-image">
-                            <img src="<?php echo e(product_image_url($item['image'])); ?>" alt="<?php echo e($item['name']); ?>">
+                            <img src="<?php echo e(product_image_url($item['image'])); ?>" alt="<?php echo e($item['name']); ?>" width="96" height="96" loading="lazy">
                         </a>
                         <div class="cart-item-details">
                             <h3><a href="<?php echo e(url('product?id=' . $item['product_id'])); ?>"><?php echo e($item['name']); ?></a></h3>
