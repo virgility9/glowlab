@@ -1,5 +1,20 @@
 <?php // FILE: /views/admin/dashboard.php ?>
 <?php require __DIR__ . '/_nav.php'; ?>
+<?php
+$totalSales = $totalSales ?? 0;
+$totalOrders = $totalOrders ?? 0;
+$salesToday = $salesToday ?? 0;
+$ordersToday = $ordersToday ?? 0;
+$totalCustomers = $totalCustomers ?? 0;
+$totalProducts = $totalProducts ?? 0;
+$pendingReviews = $pendingReviews ?? 0;
+$unreadMessages = $unreadMessages ?? 0;
+$chartData = $chartData ?? [];
+$chartMax = $chartMax ?? 1.0;
+$topProducts = $topProducts ?? [];
+$lowStock = $lowStock ?? [];
+$recentOrders = $recentOrders ?? [];
+?>
 <section class="admin-page">
     <div class="admin-head">
         <h1>Dashboard</h1>

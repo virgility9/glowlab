@@ -8,6 +8,7 @@ $editAddress = $editAddress ?? null;
 $form = $form ?? ['label' => '', 'full_name' => '', 'phone' => '', 'address_line' => '', 'city' => '', 'postal_code' => '', 'is_default' => false];
 $errors = $errors ?? [];
 $isEditing = $editAddress !== null;
+$editAddressId = is_array($editAddress) ? (int)($editAddress['id'] ?? 0) : 0;
 ?>
 <div class="container account-page">
     <h1 class="page-title">My Addresses</h1>
@@ -79,7 +80,7 @@ $isEditing = $editAddress !== null;
                     <?php echo csrf_field(); ?>
                     <input type="hidden" name="address_action" value="<?php echo $isEditing ? 'update' : 'add'; ?>">
                     <?php if ($isEditing): ?>
-                        <input type="hidden" name="address_id" value="<?php echo (int)$editAddress['id']; ?>">
+                        <input type="hidden" name="address_id" value="<?php echo $editAddressId; ?>">
                     <?php endif; ?>
                     <div class="form-row">
                         <div class="form-group">
