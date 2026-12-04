@@ -52,15 +52,18 @@ function createOrder(PDO $pdo, array $data): array
                     $pdo->rollBack();
                     return ['ok' => false, 'message' => 'Sorry, the shade ' . $item['variant_name'] . ' of ' . $item['name'] . ' no longer has enough stock.', 'order_id' => null, 'order_number' => null, 'total' => 0.0];
                 }
-                $stmt = $pdo->prepare("UPDATE product_variants SET stock = stock - :qty WHERE id = :id AND stock >= :qty");
-                $stmt->execute([':qty' => $item['quantity'], ':id' => $item['variant_id']]);
+                // NOTE: a named placeholder may only appear ONCE per statement
+                // with native prepares (ATTR_EMULATE_PREPARES is off) — using
+                // :qty twice throws SQLSTATE[HY093]. Hence :qty / :qty2.
+                $stmt = $pdo->prepare("UPDATE product_variants SET stock = stock - :qty WHERE id = :id AND stock >= :qty2");
+                $stmt->execute([':qty' => $item['quantity'], ':qty2' => $item['quantity'], ':id' => $item['variant_id']]);
                 if ($stmt->rowCount() !== 1) {
                     $pdo->rollBack();
                     return ['ok' => false, 'message' => 'Sorry, the shade ' . $item['variant_name'] . ' of ' . $item['name'] . ' just sold out.', 'order_id' => null, 'order_number' => null, 'total' => 0.0];
                 }
             }
-            $stmt = $pdo->prepare("UPDATE products SET stock = stock - :qty WHERE id = :id AND stock >= :qty");
-            $stmt->execute([':qty' => $item['quantity'], ':id' => $item['product_id']]);
+            $stmt = $pdo->prepare("UPDATE products SET stock = stock - :qty WHERE id = :id AND stock >= :qty2");
+            $stmt->execute([':qty' => $item['quantity'], ':qty2' => $item['quantity'], ':id' => $item['product_id']]);
             if ($stmt->rowCount() !== 1) {
                 $pdo->rollBack();
                 return ['ok' => false, 'message' => 'Sorry, ' . $item['name'] . ' just sold out.', 'order_id' => null, 'order_number' => null, 'total' => 0.0];
@@ -68,11 +71,14 @@ function createOrder(PDO $pdo, array $data): array
         }
 
         $orderNumber = generateOrderNumber();
-        // Bind nullable values explicitly: passing NULL through execute()
-        // binds it as an empty string on some PHP/MySQL setups, and strict
-        // MySQL then rejects '' for an INT column (e.g. variant_id) with
-        // "Incorrect integer value" — which used to surface only as the
-        // generic "could not place your order" message.
+        // Bind nullable values explicitly (PARAM_NULL) so strict MySQL never
+        // sees an empty string for an INT column such as variant_id.
+        // NOTE (2026-12-04, the real checkout bug): the stock-deduction
+        // UPDATEs below used :qty twice in one statement. With native
+        // prepares (ATTR_EMULATE_PREPARES is off in db.php) MySQL rejects a
+        // reused named placeholder with SQLSTATE[HY093] — that was the
+        // hidden cause of every failed checkout, masked by the old generic
+        // error message. They now use :qty / :qty2.
         $stmt = $pdo->prepare("INSERT INTO orders (user_id, order_number, status, payment_method, payment_status, discount_code, "
             . "subtotal, discount_amount, shipping_fee, tax_amount, total, "
             . "shipping_name, shipping_address, shipping_city, shipping_postal, shipping_phone, notes, created_at) "
