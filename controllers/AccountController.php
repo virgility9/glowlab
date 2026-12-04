@@ -10,8 +10,15 @@
 require_once __DIR__ . '/../models/User.php';
 
 if (!function_exists('gl_account_render')) {
-    // Prints header + account view + footer. $pageTitle must be set by caller.
-    function gl_account_render($viewFile) {
+    // Prints header + account view + footer. Pass get_defined_vars() from
+    // the call site as $vars: the controller runs inside
+    // glowlab_controller()'s function scope, and a plain require inside
+    // this helper would NOT see the controller's variables ($orders,
+    // $pageTitle, $user, ...), so every account view rendered with its
+    // `??` defaults instead — My Orders was always empty even though the
+    // orders existed (2026-12-04). extract() hands them to the view.
+    function gl_account_render($viewFile, array $vars = []) {
+        extract($vars, EXTR_SKIP);
         require __DIR__ . '/../includes/header.php';
         require __DIR__ . '/../views/account/' . $viewFile;
         require __DIR__ . '/../includes/footer.php';
@@ -81,7 +88,7 @@ if ($action === 'dashboard') {
             break;
         }
     }
-    gl_account_render('dashboard.php');
+    gl_account_render('dashboard.php', get_defined_vars());
     return;
 }
 
@@ -109,7 +116,7 @@ if ($action === 'profile') {
             $errors = $result['errors'];
         }
     }
-    gl_account_render('profile.php');
+    gl_account_render('profile.php', get_defined_vars());
     return;
 }
 
@@ -133,7 +140,7 @@ if ($action === 'password') {
             $errors = $result['errors'];
         }
     }
-    gl_account_render('password.php');
+    gl_account_render('password.php', get_defined_vars());
     return;
 }
 
@@ -218,7 +225,7 @@ if ($action === 'addresses') {
         ];
     }
     $addresses = getAddresses($pdo, $userId);
-    gl_account_render('addresses.php');
+    gl_account_render('addresses.php', get_defined_vars());
     return;
 }
 
@@ -226,7 +233,7 @@ if ($action === 'addresses') {
 if ($action === 'orders') {
     $pageTitle = 'My Orders';
     $orders = getOrders($pdo, $userId);
-    gl_account_render('orders.php');
+    gl_account_render('orders.php', get_defined_vars());
     return;
 }
 
@@ -242,7 +249,7 @@ if ($action === 'order_detail') {
     $order = $detail['order'];
     $orderItems = $detail['items'];
     $pageTitle = 'Order ' . $order['order_number'];
-    gl_account_render('order_detail.php');
+    gl_account_render('order_detail.php', get_defined_vars());
     return;
 }
 

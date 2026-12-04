@@ -14,8 +14,15 @@ if (!function_exists('gl_admin_slug')) {
 }
 
 if (!function_exists('gl_admin_render')) {
-    // Prints header + admin view + footer. $pageTitle must be set by caller.
-    function gl_admin_render($viewFile) {
+    // Prints header + admin view + footer. Pass get_defined_vars() from
+    // the call site as $vars: the controller runs inside
+    // glowlab_controller()'s function scope, and a plain require inside
+    // this helper would NOT see the controller's variables, so every admin
+    // view rendered with its `??` defaults instead (same scope bug that
+    // left My Orders empty on the customer side, 2026-12-04).
+    // extract() hands the caller's variables to the view.
+    function gl_admin_render($viewFile, array $vars = []) {
+        extract($vars, EXTR_SKIP);
         require __DIR__ . '/../includes/header.php';
         require __DIR__ . '/../views/admin/' . $viewFile;
         require __DIR__ . '/../includes/footer.php';
@@ -126,7 +133,7 @@ if ($action === 'login') {
             }
         }
     }
-    gl_admin_render('login.php');
+    gl_admin_render('login.php', get_defined_vars());
     return;
 }
 
@@ -199,7 +206,7 @@ if ($action === 'dashboard') {
             $chartMax = (float)$c['sales'];
         }
     }
-    gl_admin_render('dashboard.php');
+    gl_admin_render('dashboard.php', get_defined_vars());
     return;
 }
 
@@ -229,7 +236,7 @@ if ($action === 'products') {
     $stmt->execute($params);
     $products = $stmt->fetchAll(PDO::FETCH_ASSOC);
     $categories = $pdo->query("SELECT * FROM categories ORDER BY name ASC")->fetchAll(PDO::FETCH_ASSOC);
-    gl_admin_render('products.php');
+    gl_admin_render('products.php', get_defined_vars());
     return;
 }
 
@@ -394,7 +401,7 @@ if ($action === 'product_new' || $action === 'product_edit') {
         }
     }
     $form['image'] = $newImage ?? $form['image'];
-    gl_admin_render('product_form.php');
+    gl_admin_render('product_form.php', get_defined_vars());
     return;
 }
 
@@ -477,7 +484,7 @@ if ($action === 'categories') {
         $editCategory = $stmt->fetch(PDO::FETCH_ASSOC) ?: null;
     }
     $categories = $pdo->query("SELECT c.*, (SELECT COUNT(*) FROM products p WHERE p.category_id = c.id) AS product_count FROM categories c ORDER BY c.name ASC")->fetchAll(PDO::FETCH_ASSOC);
-    gl_admin_render('categories.php');
+    gl_admin_render('categories.php', get_defined_vars());
     return;
 }
 
@@ -534,7 +541,7 @@ if ($action === 'brands') {
         $editBrand = $stmt->fetch(PDO::FETCH_ASSOC) ?: null;
     }
     $brands = $pdo->query("SELECT b.*, (SELECT COUNT(*) FROM products p WHERE p.brand_id = b.id) AS product_count FROM brands b ORDER BY b.name ASC")->fetchAll(PDO::FETCH_ASSOC);
-    gl_admin_render('brands.php');
+    gl_admin_render('brands.php', get_defined_vars());
     return;
 }
 
@@ -615,7 +622,7 @@ if ($action === 'codes') {
         $editCode = $stmt->fetch(PDO::FETCH_ASSOC) ?: null;
     }
     $codes = $pdo->query("SELECT * FROM discount_codes ORDER BY created_at DESC")->fetchAll(PDO::FETCH_ASSOC);
-    gl_admin_render('codes.php');
+    gl_admin_render('codes.php', get_defined_vars());
     return;
 }
 
@@ -645,7 +652,7 @@ if ($action === 'orders') {
     foreach ($pdo->query("SELECT status, COUNT(*) AS c FROM orders GROUP BY status")->fetchAll(PDO::FETCH_ASSOC) as $row) {
         $statusCounts[$row['status']] = (int)$row['c'];
     }
-    gl_admin_render('orders.php');
+    gl_admin_render('orders.php', get_defined_vars());
     return;
 }
 
@@ -719,7 +726,7 @@ if ($action === 'order_detail') {
     $itemsStmt = $pdo->prepare("SELECT * FROM order_items WHERE order_id = ? ORDER BY id ASC");
     $itemsStmt->execute([$orderId]);
     $orderItems = $itemsStmt->fetchAll(PDO::FETCH_ASSOC);
-    gl_admin_render('order_detail.php');
+    gl_admin_render('order_detail.php', get_defined_vars());
     return;
 }
 
@@ -739,7 +746,7 @@ if ($action === 'customers') {
     foreach ($pdo->query("SELECT user_id, COUNT(*) AS order_count, COALESCE(SUM(total), 0) AS total_spent FROM orders WHERE user_id IS NOT NULL GROUP BY user_id")->fetchAll(PDO::FETCH_ASSOC) as $row) {
         $stats[(int)$row['user_id']] = $row;
     }
-    gl_admin_render('customers.php');
+    gl_admin_render('customers.php', get_defined_vars());
     return;
 }
 
@@ -783,7 +790,7 @@ if ($action === 'reviews') {
         $filterStatus = '';
         $reviews = $pdo->query("SELECT r.*, p.name AS product_name, u.name AS user_name, u.email AS user_email FROM reviews r LEFT JOIN products p ON p.id = r.product_id LEFT JOIN users u ON u.id = r.user_id ORDER BY r.created_at DESC")->fetchAll(PDO::FETCH_ASSOC);
     }
-    gl_admin_render('reviews.php');
+    gl_admin_render('reviews.php', get_defined_vars());
     return;
 }
 
@@ -810,7 +817,7 @@ if ($action === 'messages') {
         redirect(url('admin/messages'));
     }
     $messages = $pdo->query("SELECT * FROM contact_messages ORDER BY created_at DESC")->fetchAll(PDO::FETCH_ASSOC);
-    gl_admin_render('messages.php');
+    gl_admin_render('messages.php', get_defined_vars());
     return;
 }
 
@@ -828,7 +835,7 @@ if ($action === 'subscribers') {
         redirect(url('admin/subscribers'));
     }
     $subscribers = $pdo->query("SELECT * FROM newsletter_subscribers ORDER BY created_at DESC")->fetchAll(PDO::FETCH_ASSOC);
-    gl_admin_render('subscribers.php');
+    gl_admin_render('subscribers.php', get_defined_vars());
     return;
 }
 
