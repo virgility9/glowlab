@@ -68,44 +68,47 @@ function createOrder(PDO $pdo, array $data): array
         }
 
         $orderNumber = generateOrderNumber();
+        // Bind nullable values explicitly: passing NULL through execute()
+        // binds it as an empty string on some PHP/MySQL setups, and strict
+        // MySQL then rejects '' for an INT column (e.g. variant_id) with
+        // "Incorrect integer value" — which used to surface only as the
+        // generic "could not place your order" message.
         $stmt = $pdo->prepare("INSERT INTO orders (user_id, order_number, status, payment_method, payment_status, discount_code, "
             . "subtotal, discount_amount, shipping_fee, tax_amount, total, "
             . "shipping_name, shipping_address, shipping_city, shipping_postal, shipping_phone, notes, created_at) "
             . "VALUES (:user_id, :order_number, 'pending', :payment_method, :payment_status, :discount_code, "
             . ":subtotal, :discount_amount, :shipping_fee, :tax_amount, :total, "
             . ":shipping_name, :shipping_address, :shipping_city, :shipping_postal, :shipping_phone, :notes, NOW())");
-        $stmt->execute([
-            ':user_id' => $data['user_id'] ?? null,
-            ':order_number' => $orderNumber,
-            ':payment_method' => $paymentMethod,
-            ':payment_status' => $paymentMethod === 'card' ? 'paid' : 'unpaid',
-            ':discount_code' => $totals['discount_code'] ?? null,
-            ':subtotal' => $totals['subtotal'],
-            ':discount_amount' => $totals['discount_amount'],
-            ':shipping_fee' => $totals['shipping_fee'],
-            ':tax_amount' => $totals['tax_amount'],
-            ':total' => $totals['total'],
-            ':shipping_name' => $data['name'],
-            ':shipping_address' => $data['address'],
-            ':shipping_city' => $data['city'],
-            ':shipping_postal' => $data['postal'],
-            ':shipping_phone' => $data['phone'],
-            ':notes' => $data['notes'] ?? '',
-        ]);
+        $stmt->bindValue(':user_id', $data['user_id'] ?? null, ($data['user_id'] ?? null) === null ? PDO::PARAM_NULL : PDO::PARAM_INT);
+        $stmt->bindValue(':order_number', $orderNumber, PDO::PARAM_STR);
+        $stmt->bindValue(':payment_method', $paymentMethod, PDO::PARAM_STR);
+        $stmt->bindValue(':payment_status', $paymentMethod === 'card' ? 'paid' : 'unpaid', PDO::PARAM_STR);
+        $stmt->bindValue(':discount_code', $totals['discount_code'] ?? null, ($totals['discount_code'] ?? null) === null ? PDO::PARAM_NULL : PDO::PARAM_STR);
+        $stmt->bindValue(':subtotal', $totals['subtotal'], PDO::PARAM_STR);
+        $stmt->bindValue(':discount_amount', $totals['discount_amount'], PDO::PARAM_STR);
+        $stmt->bindValue(':shipping_fee', $totals['shipping_fee'], PDO::PARAM_STR);
+        $stmt->bindValue(':tax_amount', $totals['tax_amount'], PDO::PARAM_STR);
+        $stmt->bindValue(':total', $totals['total'], PDO::PARAM_STR);
+        $stmt->bindValue(':shipping_name', $data['name'], PDO::PARAM_STR);
+        $stmt->bindValue(':shipping_address', $data['address'], PDO::PARAM_STR);
+        $stmt->bindValue(':shipping_city', $data['city'], PDO::PARAM_STR);
+        $stmt->bindValue(':shipping_postal', $data['postal'], PDO::PARAM_STR);
+        $stmt->bindValue(':shipping_phone', $data['phone'], PDO::PARAM_STR);
+        $stmt->bindValue(':notes', $data['notes'] ?? '', PDO::PARAM_STR);
+        $stmt->execute();
         $orderId = (int)$pdo->lastInsertId();
 
         $stmt = $pdo->prepare("INSERT INTO order_items (order_id, product_id, variant_id, product_name, variant_name, price, quantity) "
             . "VALUES (:order_id, :product_id, :variant_id, :product_name, :variant_name, :price, :quantity)");
         foreach ($items as $item) {
-            $stmt->execute([
-                ':order_id' => $orderId,
-                ':product_id' => $item['product_id'],
-                ':variant_id' => $item['variant_id'],
-                ':product_name' => $item['name'],
-                ':variant_name' => $item['variant_name'],
-                ':price' => $item['price'],
-                ':quantity' => $item['quantity'],
-            ]);
+            $stmt->bindValue(':order_id', $orderId, PDO::PARAM_INT);
+            $stmt->bindValue(':product_id', $item['product_id'], PDO::PARAM_INT);
+            $stmt->bindValue(':variant_id', $item['variant_id'], $item['variant_id'] === null ? PDO::PARAM_NULL : PDO::PARAM_INT);
+            $stmt->bindValue(':product_name', $item['name'], PDO::PARAM_STR);
+            $stmt->bindValue(':variant_name', $item['variant_name'], $item['variant_name'] === null ? PDO::PARAM_NULL : PDO::PARAM_STR);
+            $stmt->bindValue(':price', $item['price'], PDO::PARAM_STR);
+            $stmt->bindValue(':quantity', $item['quantity'], PDO::PARAM_INT);
+            $stmt->execute();
         }
 
         if (!empty($totals['discount_code'])) {
@@ -124,7 +127,12 @@ function createOrder(PDO $pdo, array $data): array
         if ($pdo->inTransaction()) {
             $pdo->rollBack();
         }
-        return ['ok' => false, 'message' => 'We could not place your order. Please try again.', 'order_id' => null, 'order_number' => null, 'total' => 0.0];
+        // Never swallow the real error again: log it for the server log AND
+        // show it on the checkout page. This is a local demo store, so the
+        // exact database error is what the owner needs to see to fix it —
+        // the old generic message hid the cause completely.
+        error_log('[GlowLab order failed] ' . $e->getMessage());
+        return ['ok' => false, 'message' => 'We could not place your order. Please try again. (Reason: ' . $e->getMessage() . ')', 'order_id' => null, 'order_number' => null, 'total' => 0.0];
     }
 }
 

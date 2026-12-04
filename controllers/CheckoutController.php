@@ -171,16 +171,22 @@ if ($route === 'checkout/place' && $_SERVER['REQUEST_METHOD'] === 'POST') {
         ]);
         if ($result['ok']) {
             if ($user !== null && $form['save_address']) {
-                $stmt = $pdo->prepare("INSERT INTO addresses (user_id, label, full_name, phone, address_line, city, postal_code, is_default, created_at) "
-                    . "VALUES (:uid, 'Home', :name, :phone, :address, :city, :postal, 0, NOW())");
-                $stmt->execute([
-                    ':uid' => (int)$user['id'],
-                    ':name' => $form['name'],
-                    ':phone' => $form['phone'],
-                    ':address' => $form['address'],
-                    ':city' => $form['city'],
-                    ':postal' => $form['postal'],
-                ]);
+                // Saving the address is a nice-to-have: it must never kill
+                // an order that already succeeded.
+                try {
+                    $stmt = $pdo->prepare("INSERT INTO addresses (user_id, label, full_name, phone, address_line, city, postal_code, is_default, created_at) "
+                        . "VALUES (:uid, 'Home', :name, :phone, :address, :city, :postal, 0, NOW())");
+                    $stmt->execute([
+                        ':uid' => (int)$user['id'],
+                        ':name' => $form['name'],
+                        ':phone' => $form['phone'],
+                        ':address' => $form['address'],
+                        ':city' => $form['city'],
+                        ':postal' => $form['postal'],
+                    ]);
+                } catch (Exception $e) {
+                    error_log('[GlowLab save-address failed] ' . $e->getMessage());
+                }
             }
             clear_old();
             flash('success', 'Thank you! Your order ' . $result['order_number'] . ' has been placed.');
