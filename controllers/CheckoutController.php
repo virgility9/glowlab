@@ -159,7 +159,10 @@ if ($route === 'checkout/place' && $_SERVER['REQUEST_METHOD'] === 'POST') {
     if (empty($errors)) {
         $_SESSION['shipping_method'] = $form['shipping_method'];
         $result = createOrder($pdo, [
-            'user_id' => $user !== null ? (int)$user['id'] : null,
+            // Read the owner from the session at order time, not only from
+            // the $user captured at the top of this file — the session is
+            // the source of truth for who is checking out.
+            'user_id' => cartCurrentUserId() ?? ($user !== null ? (int)$user['id'] : null),
             'name' => $form['name'],
             'address' => $form['address'],
             'city' => $form['city'],

@@ -29,6 +29,18 @@ require_login();
 $user = current_user();
 $userId = (int)$user['id'];
 
+// Claim an order placed in this session before the customer was logged in:
+// createOrder() stores the new order id in $_SESSION['last_order_id'].
+// If that order still has no owner (user_id IS NULL), attach it to the
+// account that is viewing My Orders — otherwise a successfully placed
+// order never shows up in the order history (2026-12-04: order
+// GL-20261204-BEC142 confirmed on screen, "no orders yet" in My Orders).
+if (!empty($_SESSION['last_order_id'])) {
+    $claimStmt = $pdo->prepare('UPDATE orders SET user_id = :uid WHERE id = :oid AND user_id IS NULL');
+    $claimStmt->execute([':uid' => $userId, ':oid' => (int)$_SESSION['last_order_id']]);
+    unset($_SESSION['last_order_id']);
+}
+
 // ---- Resolve the action ---------------------------------------------------
 $route = trim($_GET['route'] ?? '', '/');
 if (!isset($action) || $action === '') {
