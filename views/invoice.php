@@ -12,6 +12,7 @@
     .invoice { max-width: 760px; margin: 0 auto; }
     .invoice-head { display: flex; justify-content: space-between; border-bottom: 3px solid #e8a2a8; padding-bottom: 16px; margin-bottom: 24px; }
     .invoice-head h1 { font-size: 28px; margin: 0; color: #2b2b2b; }
+    .invoice-logo { height: 88px; width: auto; display: block; margin-bottom: 8px; }
     .invoice-head p { margin: 2px 0; color: #666; }
     .invoice-meta { text-align: right; }
     .invoice-meta p { margin: 2px 0; }
@@ -36,7 +37,8 @@
 <div class="invoice">
     <div class="invoice-head">
         <div>
-            <h1><?php echo e(SITE_NAME); ?></h1>
+            <img class="invoice-logo" src="<?php echo e(asset('public/img/logo-header.png')); ?>" alt="<?php echo e(SITE_NAME); ?> logo" width="240" height="176">
+            <h1 class="sr-only"><?php echo e(SITE_NAME); ?></h1>
             <p>Clean beauty, made to glow</p>
             <p>Cebu City, Philippines</p>
         </div>

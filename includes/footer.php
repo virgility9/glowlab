@@ -4,8 +4,8 @@
 </main>
 <footer class="site-footer">
   <div class="footer-inner">
-    <div class="footer-col">
-      <h3><?php echo e(SITE_NAME); ?></h3>
+    <div class="footer-col footer-brand">
+      <p class="footer-logo"><img src="<?php echo e(asset('public/img/logo-mark.png')); ?>" alt="" width="52" height="37"><span>Glow<span>Lab</span></span></p>
       <p>Clean, skin-loving makeup and skincare, made for everyday glow.</p>
       <p class="footer-payment">Cash on Delivery &middot; Card (demo) &middot; Free shipping over <?php echo e(money(2000)); ?></p>
     </div>

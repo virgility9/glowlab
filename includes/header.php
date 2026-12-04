@@ -27,12 +27,13 @@ $searchQuery = $_GET['q'] ?? '';
 <meta name="csrf-token" content="<?php echo e(csrf_token()); ?>">
 <meta name="base-url" content="<?php echo e(BASE_URL); ?>">
 <link rel="stylesheet" href="<?php echo e(asset('public/css/style.css')); ?>">
+<link rel="icon" type="image/png" href="<?php echo e(asset('public/img/logo-mark.png')); ?>">
 </head>
 <body>
 <div class="announcement-bar">Free shipping over <?php echo e(money(2000)); ?> &middot; Use GLOW10 for 10% off your first order</div>
 <header class="site-header">
   <div class="header-inner">
-    <a class="logo" href="<?php echo e(url('')); ?>">Glow<span>Lab</span></a>
+    <a class="logo" href="<?php echo e(url('')); ?>"><img class="logo-mark" src="<?php echo e(asset('public/img/logo-mark.png')); ?>" alt="" width="48" height="34">Glow<span>Lab</span></a>
     <button class="hamburger nav-toggle" id="nav-toggle" aria-label="Toggle menu" aria-expanded="false" aria-controls="main-nav">&#9776;</button>
     <nav class="main-nav" id="main-nav" aria-label="Main navigation">
       <a href="<?php echo e(url('')); ?>">Home</a>
@@ -52,7 +53,7 @@ $searchQuery = $_GET['q'] ?? '';
     <div class="header-search">
       <form action="<?php echo e(url('search')); ?>" method="get" role="search" autocomplete="off">
         <input type="search" name="q" id="live-search" placeholder="Search products..." value="<?php echo e($searchQuery); ?>" aria-label="Search products">
-        <button type="submit" aria-label="Search">&#128269;</button>
+        <button type="submit" aria-label="Search"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><line x1="16.5" y1="16.5" x2="21" y2="21"/></svg></button>
       </form>
       <div id="search-suggestions" class="search-suggestions" hidden></div>
     </div>
