@@ -1,4 +1,15 @@
 <?php // FILE: /views/admin/products.php ?>
+<?php
+// Defaults so this view is safe on its own. At runtime AdminController
+// (action 'products') sets all of these before including this file via
+// gl_admin_render(); Intelephense analyses this file standalone, so
+// without these lines it reports the variables as undefined (P1008).
+$products = $products ?? [];
+$categories = $categories ?? [];
+$search = $search ?? '';
+$filterCategory = $filterCategory ?? 0;
+$filterStatus = $filterStatus ?? '';
+?>
 <?php require __DIR__ . '/_nav.php'; ?>
 <section class="admin-page">
     <div class="admin-head">

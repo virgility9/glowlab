@@ -7,7 +7,7 @@
     "version": "0.2.0",
     "configurations": [
         {
-            "type": "chrome",
+            "type": "pwa-chrome",
             "request": "launch",
             "name": "Open GlowLab",
             "url": "http://localhost:8000/glowlab/",
