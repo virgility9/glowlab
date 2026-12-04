@@ -46,7 +46,7 @@ $orders = $orders ?? [];
                                     <td><?php echo e(money((float)$orderRow['total'])); ?></td>
                                     <td>
                                         <a href="<?php echo e(url('account/order?id=' . (int)$orderRow['id'])); ?>" class="btn btn-sm btn-outline">View Details</a>
-                                        <a href="<?php echo e(url('invoice?id=' . (int)$orderRow['id'])); ?>" class="btn btn-sm btn-outline">Invoice</a>
+                                        <a href="<?php echo e(url('invoice?id=' . (int)$orderRow['id'])); ?>" class="btn btn-sm btn-outline">Receipt</a>
                                     </td>
                                 </tr>
                             <?php endforeach; ?>

@@ -37,7 +37,7 @@
         </div>
 
         <div class="order-success-actions">
-            <a class="btn btn-primary" href="<?php echo e(url('invoice?id=' . (int)$order['id'])); ?>" target="_blank" rel="noopener">View / Print Invoice</a>
+            <a class="btn btn-primary" href="<?php echo e(url('invoice?id=' . (int)$order['id'])); ?>" target="_blank" rel="noopener">View / Print Receipt</a>
             <a class="btn btn-outline" href="<?php echo e(url('account/orders')); ?>">Track My Orders</a>
             <a class="btn btn-outline" href="<?php echo e(url('shop')); ?>">Continue Shopping</a>
         </div>

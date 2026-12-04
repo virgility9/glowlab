@@ -115,7 +115,7 @@ $orderItems = $orderItems ?? [];
                     </div>
                 </div>
                 <p>
-                    <a href="<?php echo e(url('invoice?id=' . (int)($order['id'] ?? 0))); ?>" class="btn btn-primary">View Printable Invoice</a>
+                    <a href="<?php echo e(url('invoice?id=' . (int)($order['id'] ?? 0))); ?>" class="btn btn-primary">View / Print Receipt</a>
                     <a href="<?php echo e(url('account/orders')); ?>" class="btn btn-outline">Back to My Orders</a>
                 </p>
             </section>

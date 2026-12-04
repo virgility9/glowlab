@@ -70,7 +70,7 @@
                     <p><strong>Order notes:</strong><br><?php echo e($order['notes']); ?></p>
                 <?php endif; ?>
                 <p class="muted small">Placed <?php echo e(date('d M Y, h:i A', strtotime($order['created_at']))); ?></p>
-                <p><a class="btn btn-small" href="<?php echo url('invoice?id=' . (int)$order['id']); ?>" target="_blank" rel="noopener">Print invoice</a></p>
+                <p><a class="btn btn-small" href="<?php echo url('invoice?id=' . (int)$order['id']); ?>" target="_blank" rel="noopener">Print receipt</a></p>
             </div>
         </div>
     </div>

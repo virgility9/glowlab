@@ -13,9 +13,8 @@
                 <a class="btn btn-outline" href="<?php echo e(url('shop?sort=newest')); ?>">New Arrivals</a>
             </div>
         </div>
-        <div class="hero-visual" aria-hidden="true">
-            <div class="hero-glow-circle"></div>
-            <p class="hero-visual-text">GlowLab</p>
+        <div class="hero-visual">
+            <img src="<?php echo e(asset('public/img/hero.jpg')); ?>" alt="Woman with glowing makeup beside GlowLab cosmetics" width="640" height="420" loading="eager">
         </div>
     </div>
 </section>
@@ -36,14 +35,16 @@
             <a class="link-more" href="<?php echo e(url('shop')); ?>">View all →</a>
         </div>
         <div class="category-grid">
-            <?php
-            $categoryEmojis = ['face' => '✨', 'eyes' => '👁️', 'lips' => '💋', 'cheeks' => '🌸', 'skincare' => '🧴', 'tools' => '🖌️'];
-            foreach ($categories as $category):
+            <?php foreach ($categories as $category):
                 $catSlug = (string)($category['slug'] ?? '');
-                $catEmoji = $categoryEmojis[$catSlug] ?? '✨';
+                $catPhoto = 'public/img/categories/' . $catSlug . '.jpg';
+                $catPhotoPath = __DIR__ . '/../' . $catPhoto;
+                if (!is_file($catPhotoPath)) {
+                    $catPhoto = 'public/img/placeholder.svg';
+                }
             ?>
                 <a class="category-card cat-<?php echo e($catSlug); ?>" href="<?php echo e(url('shop?category=' . urlencode($catSlug))); ?>">
-                    <span class="category-card-emoji" aria-hidden="true"><?php echo $catEmoji; ?></span>
+                    <span class="category-card-photo"><img src="<?php echo e(asset($catPhoto)); ?>" alt="<?php echo e($category['name']); ?> products" loading="lazy"></span>
                     <span class="category-card-name"><?php echo e($category['name']); ?></span>
                     <span class="category-card-count"><?php echo e((int)$category['product_count']); ?> products</span>
                     <span class="category-card-cta">Shop now →</span>

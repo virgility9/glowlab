@@ -65,9 +65,18 @@ function product_image_url(string|array|null $image): string
         $image = $image['image'] ?? $image['image_path'] ?? null;
     }
     if (!empty($image)) {
-        $file = __DIR__ . '/../public/img/products/' . basename((string)$image);
+        $base = basename((string)$image);
+        // Real photos (pNN.jpg) win over the old SVG placeholders (pNN.svg).
+        if (str_ends_with(strtolower($base), '.svg')) {
+            $jpg = substr($base, 0, -4) . '.jpg';
+            $jpgFile = __DIR__ . '/../public/img/products/' . $jpg;
+            if (is_file($jpgFile)) {
+                return asset('public/img/products/' . $jpg);
+            }
+        }
+        $file = __DIR__ . '/../public/img/products/' . $base;
         if (is_file($file)) {
-            return asset('public/img/products/' . basename($image));
+            return asset('public/img/products/' . $base);
         }
         $upload = __DIR__ . '/../public/uploads/' . basename($image);
         if (is_file($upload)) {

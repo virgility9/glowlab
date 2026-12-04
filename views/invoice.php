@@ -6,7 +6,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Invoice <?php echo e($order['order_number']); ?> — <?php echo e(SITE_NAME); ?></title>
+<title>Receipt <?php echo e($order['order_number']); ?> — <?php echo e(SITE_NAME); ?></title>
 <style>
     body { font-family: Georgia, 'Times New Roman', serif; color: #2b2b2b; background: #fff; margin: 0; padding: 24px; }
     .invoice { max-width: 760px; margin: 0 auto; }
@@ -41,8 +41,8 @@
             <p>Cebu City, Philippines</p>
         </div>
         <div class="invoice-meta">
-            <h2>Invoice</h2>
-            <p><strong><?php echo e($order['order_number']); ?></strong></p>
+            <h2>Receipt / Invoice</h2>
+            <p>Receipt No. <strong><?php echo e($order['order_number']); ?></strong></p>
             <p><?php echo e(date('M j, Y', strtotime($order['created_at']))); ?></p>
             <p>Status: <?php echo e(ucfirst($order['status'])); ?></p>
         </div>
@@ -90,7 +90,7 @@
     <?php endif; ?>
 
     <div class="invoice-actions">
-        <button type="button" class="btn-print" onclick="window.print()">Print Invoice</button>
+        <button type="button" class="btn-print" onclick="window.print()">Print Receipt</button>
         <p><a href="<?php echo e(url('order/success?id=' . (int)$order['id'])); ?>">← Back to order confirmation</a></p>
     </div>
 
