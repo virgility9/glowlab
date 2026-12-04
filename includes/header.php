@@ -29,10 +29,11 @@ $searchQuery = $_GET['q'] ?? '';
 <link rel="stylesheet" href="<?php echo e(asset('public/css/style.css')); ?>">
 </head>
 <body>
+<div class="announcement-bar">Free shipping over <?php echo e(money(2000)); ?> &middot; Use GLOW10 for 10% off your first order</div>
 <header class="site-header">
   <div class="header-inner">
-    <a class="logo" href="<?php echo e(url('')); ?>"><?php echo e(SITE_NAME); ?></a>
-    <button class="hamburger" id="hamburger" aria-label="Toggle menu" aria-expanded="false">&#9776;</button>
+    <a class="logo" href="<?php echo e(url('')); ?>">Glow<span>Lab</span></a>
+    <button class="hamburger nav-toggle" id="nav-toggle" aria-label="Toggle menu" aria-expanded="false" aria-controls="main-nav">&#9776;</button>
     <nav class="main-nav" id="main-nav" aria-label="Main navigation">
       <a href="<?php echo e(url('')); ?>">Home</a>
       <div class="nav-dropdown">

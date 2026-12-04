@@ -69,24 +69,36 @@
   }
 
   /* ---------- hamburger menu ---------- */
-  var navToggle = document.getElementById('nav-toggle');
+  var navToggle = document.getElementById('nav-toggle') || document.getElementById('hamburger');
   var mainNav = document.getElementById('main-nav');
   if (navToggle && mainNav) {
-    navToggle.addEventListener('click', function () {
+    navToggle.addEventListener('click', function (e) {
+      e.preventDefault();
       var open = mainNav.classList.toggle('open');
       navToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+      navToggle.classList.toggle('open', open);
     });
     $all('a', mainNav).forEach(function (link) {
       link.addEventListener('click', function () {
+        if (window.innerWidth < 768) {
+          mainNav.classList.remove('open');
+          navToggle.setAttribute('aria-expanded', 'false');
+          navToggle.classList.remove('open');
+        }
+      });
+    });
+    document.addEventListener('click', function (e) {
+      if (mainNav.classList.contains('open') && !mainNav.contains(e.target) && e.target !== navToggle && !navToggle.contains(e.target)) {
         mainNav.classList.remove('open');
         navToggle.setAttribute('aria-expanded', 'false');
-      });
+        navToggle.classList.remove('open');
+      }
     });
   }
 
   /* ---------- live search suggestions (debounced) ---------- */
   var searchInput = document.getElementById('live-search') || document.querySelector('.header-search input[type="search"], .header-search input[name="q"]');
-  var searchBox = searchInput ? searchInput.closest('.search-wrap') : null;
+  var searchBox = searchInput ? searchInput.closest('.header-search') : null;
   var suggestions = searchBox ? searchBox.querySelector('.search-suggestions') : null;
   if (searchInput && suggestions) {
     var searchTimer = null;
@@ -142,7 +154,7 @@
   }
 
   /* ---------- AJAX add to cart ---------- */
-  $all('form.js-add-cart').forEach(function (form) {
+  $all('form.js-add-cart, form.js-add-to-cart-form').forEach(function (form) {
     form.addEventListener('submit', function (e) {
       e.preventDefault();
       var submitBtn = form.querySelector('button[type="submit"], input[type="submit"]');
@@ -247,7 +259,7 @@
   });
 
   /* ---------- wishlist toggle (AJAX) ---------- */
-  $all('.wishlist-btn, [data-wishlist-toggle]').forEach(function (btn) {
+  $all('.wishlist-btn, [data-wishlist-toggle], .js-wishlist-toggle').forEach(function (btn) {
     btn.addEventListener('click', function (e) {
       e.preventDefault();
       var productId = btn.getAttribute('data-product-id');

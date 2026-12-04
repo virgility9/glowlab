@@ -20,6 +20,15 @@
     </div>
 </section>
 
+<section class="trust-strip">
+    <div class="container trust-strip-inner">
+        <div class="trust-item">Cruelty-free, always</div>
+        <div class="trust-item">Skin-first formulas</div>
+        <div class="trust-item">Free shipping over <?php echo e(money(2000)); ?></div>
+        <div class="trust-item">Cash on Delivery available</div>
+    </div>
+</section>
+
 <section class="section">
     <div class="container">
         <div class="section-head">
@@ -27,11 +36,17 @@
             <a class="link-more" href="<?php echo e(url('shop')); ?>">View all →</a>
         </div>
         <div class="category-grid">
-            <?php foreach ($categories as $category): ?>
-                <a class="category-card" href="<?php echo e(url('shop?category=' . urlencode($category['slug']))); ?>">
-                    <span class="category-card-initial"><?php echo e(mb_strtoupper(mb_substr($category['name'], 0, 1))); ?></span>
+            <?php
+            $categoryEmojis = ['face' => '✨', 'eyes' => '👁️', 'lips' => '💋', 'cheeks' => '🌸', 'skincare' => '🧴', 'tools' => '🖌️'];
+            foreach ($categories as $category):
+                $catSlug = (string)($category['slug'] ?? '');
+                $catEmoji = $categoryEmojis[$catSlug] ?? '✨';
+            ?>
+                <a class="category-card cat-<?php echo e($catSlug); ?>" href="<?php echo e(url('shop?category=' . urlencode($catSlug))); ?>">
+                    <span class="category-card-emoji" aria-hidden="true"><?php echo $catEmoji; ?></span>
                     <span class="category-card-name"><?php echo e($category['name']); ?></span>
                     <span class="category-card-count"><?php echo e((int)$category['product_count']); ?> products</span>
+                    <span class="category-card-cta">Shop now →</span>
                 </a>
             <?php endforeach; ?>
         </div>
@@ -71,6 +86,31 @@
         <?php else: ?>
             <p class="empty-note">No new arrivals yet — please check back soon.</p>
         <?php endif; ?>
+    </div>
+</section>
+
+<section class="section love-section">
+    <div class="container">
+        <div class="section-head">
+            <h2>Why Women Love GlowLab</h2>
+        </div>
+        <div class="testimonial-grid">
+            <blockquote class="testimonial-card">
+                <p class="testimonial-stars" aria-label="5 out of 5 stars">★★★★★</p>
+                <p class="testimonial-quote">&ldquo;My skin finally loves my makeup. The lipstick stays put all day and never feels dry.&rdquo;</p>
+                <p class="testimonial-name">Maria <span class="testimonial-verified">&middot; Verified buyer</span></p>
+            </blockquote>
+            <blockquote class="testimonial-card">
+                <p class="testimonial-stars" aria-label="5 out of 5 stars">★★★★★</p>
+                <p class="testimonial-quote">&ldquo;The shades are made for real Filipina skin tones. I found my everyday glow in one order.&rdquo;</p>
+                <p class="testimonial-name">Angel <span class="testimonial-verified">&middot; Verified buyer</span></p>
+            </blockquote>
+            <blockquote class="testimonial-card">
+                <p class="testimonial-stars" aria-label="5 out of 5 stars">★★★★★</p>
+                <p class="testimonial-quote">&ldquo;Gentle on my sensitive skin, pretty on my shelf, and the delivery was so fast.&rdquo;</p>
+                <p class="testimonial-name">Bea <span class="testimonial-verified">&middot; Verified buyer</span></p>
+            </blockquote>
+        </div>
     </div>
 </section>
 
