@@ -11,7 +11,7 @@
             "type": "pwa-chrome",
             "request": "launch",
             "name": "Open GlowLab",
-            "url": "http://localhost:8000/glowlab/",
+            "url": "http://localhost/glowlab/",
             "webRoot": "${workspaceFolder}/glowlab"
         }
     ]
